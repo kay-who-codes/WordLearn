@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lexicon — Uncommon Words</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #0F1117;
+    --surface:   #181B24;
+    --surface2:  #21252F;
+    --border:    rgba(255,255,255,0.08);
+    --border2:   rgba(255,255,255,0.14);
+    --text:      #E8E4DC;
+    --muted:     #7A7D8A;
+    --amber:     #C9922A;
+    --amber-dim: rgba(201,146,42,0.12);
+    --amber-glow:rgba(201,146,42,0.06);
+    --sans:      'Inter', system-ui, sans-serif;
+    --serif:     'Playfair Display', Georgia, serif;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+
+  header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.1rem 2rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    z-index: 10;
+  }
+
+  .logo {
+    font-family: var(--serif);
+    font-size: 1.1rem;
+    letter-spacing: 0.04em;
+    color: var(--amber);
+    font-style: italic;
+  }
+
+  .counter {
+    font-size: 0.78rem;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    font-weight: 400;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 640px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 3rem 3rem 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--amber), transparent);
+    opacity: 0.4;
+  }
+
+  .part-of-speech {
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 0.75rem;
+    opacity: 0;
+    transition: opacity 0.5s ease 0.1s;
+  }
+
+  .word {
+    font-family: var(--serif);
+    font-size: clamp(2.6rem, 7vw, 4rem);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    margin-bottom: 0.5rem;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.55s ease, transform 0.55s ease;
+  }
+
+  .pronunciation {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--muted);
+    margin-bottom: 2rem;
+    opacity: 0;
+    transition: opacity 0.5s ease 0.2s;
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin-bottom: 2rem;
+    opacity: 0;
+    transition: opacity 0.4s ease 0.3s;
+  }
+
+  .definition-wrapper {
+    overflow: hidden;
+    max-height: 0;
+    transition: max-height 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .definition-wrapper.revealed {
+    max-height: 400px;
+  }
+
+  .definition {
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: var(--text);
+    font-weight: 300;
+    padding-bottom: 2rem;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.4s ease 0.15s, transform 0.4s ease 0.15s;
+  }
+
+  .definition-wrapper.revealed .definition {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .example {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 0.95rem;
+    color: var(--muted);
+    border-left: 2px solid var(--amber);
+    padding: 0.6rem 0 0.6rem 1rem;
+    margin-top: -0.5rem;
+    margin-bottom: 2rem;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.4s ease 0.3s, transform 0.4s ease 0.3s;
+  }
+
+  .definition-wrapper.revealed .example {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .actions {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+
+  .btn {
+    flex: 1;
+    padding: 0.85rem 1.2rem;
+    border-radius: 12px;
+    font-family: var(--sans);
+    font-size: 0.88rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    border: 1px solid var(--border2);
+    background: var(--surface2);
+    color: var(--text);
+    transition: background 0.2s, border-color 0.2s, transform 0.15s, opacity 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .btn:hover {
+    background: rgba(255,255,255,0.06);
+    border-color: rgba(255,255,255,0.22);
+  }
+
+  .btn:active { transform: scale(0.97); }
+
+  .btn-reveal {
+    flex: 2;
+    background: var(--amber-dim);
+    border-color: rgba(201,146,42,0.3);
+    color: #E5B46A;
+  }
+
+  .btn-reveal:hover {
+    background: rgba(201,146,42,0.2);
+    border-color: rgba(201,146,42,0.5);
+  }
+
+  .btn-reveal.active {
+    background: transparent;
+    border-color: var(--border);
+    color: var(--muted);
+    cursor: default;
+    opacity: 0.6;
+  }
+
+  .btn-reveal.active:hover {
+    background: transparent;
+    border-color: var(--border);
+  }
+
+  .btn svg {
+    width: 16px; height: 16px;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+    flex-shrink: 0;
+  }
+
+  .card.entering .part-of-speech,
+  .card.entering .word,
+  .card.entering .pronunciation,
+  .card.entering .divider {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .hint {
+    margin-top: 1.75rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-align: center;
+    opacity: 0;
+    transition: opacity 1s ease 1.2s;
+    letter-spacing: 0.03em;
+  }
+  .hint.show { opacity: 1; }
+
+  @media (max-width: 600px) {
+    header { padding: 1rem 1.25rem; }
+    .card { padding: 2rem 1.5rem 1.75rem; border-radius: 16px; }
+    .actions { flex-direction: column; }
+    .btn-reveal { flex: none; }
+    .hint { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="logo">Lexicon</span>
+  <span class="counter" id="counter">word 1</span>
+</header>
+
+<main>
+  <div class="card" id="card">
+    <div class="part-of-speech" id="pos"></div>
+    <div class="word" id="word"></div>
+    <div class="pronunciation" id="pron"></div>
+    <div class="divider"></div>
+
+    <div class="definition-wrapper" id="def-wrapper">
+      <div class="definition" id="definition"></div>
+      <div class="example" id="example"></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-reveal" id="btn-reveal" onclick="revealDefinition()">
+        <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        Reveal definition
+      </button>
+      <button class="btn" id="btn-skip" onclick="nextWord()">
+        <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+        Skip
+      </button>
+    </div>
+  </div>
+
+  <div class="hint" id="hint">Press <kbd style="background:var(--surface2);border:1px solid var(--border2);border-radius:4px;padding:1px 6px;font-size:0.72rem">Space</kbd> to reveal &nbsp;·&nbsp; <kbd style="background:var(--surface2);border:1px solid var(--border2);border-radius:4px;padding:1px 6px;font-size:0.72rem">→</kbd> to skip</div>
+</main>
+
+<script>
+const words = [
+  // Adjectives
+  { word: "Serotinal", pos: "adjective", pron: "/sɪˈrɒt.ɪ.nəl/", def: "Of or pertaining to late summer; characteristic of the season between high summer and autumn.", example: "\"There was a serotinal quality to the evenings now — still warm, but with the first whisper of change.\"" },
+  { word: "Noctilucent", pos: "adjective", pron: "/ˌnɒk.tɪˈluː.snt/", def: "Luminous or phosphorescent at night; used to describe rare, high-altitude clouds that glow with a bluish-silver light after sunset.", example: "\"They lay on the hill watching noctilucent clouds drift silently across the midnight sky.\"" },
+  { word: "Crepuscular", pos: "adjective", pron: "/krɪˈpʌsk.jʊ.lər/", def: "Of, resembling, or relating to twilight; also used in zoology to describe animals most active at dawn and dusk.", example: "\"The fox is a crepuscular creature, glimpsed most easily in the half-light of early morning.\"" },
+  { word: "Sempiternal", pos: "adjective", pron: "/ˌsɛm.pɪˈtɜː.nəl/", def: "Eternal and unchanging; everlasting; used to describe something that has existed and will continue to exist without end.", example: "\"The sea seemed sempiternal, indifferent to the brief dramas playing out on the shore.\"" },
+  { word: "Iridescent", pos: "adjective", pron: "/ˌɪr.ɪˈdɛs.ənt/", def: "Showing luminous colours that seem to change when seen from different angles, as if lit from within; having a rainbow-like play of colour.", example: "\"The pigeon's neck was iridescent in the sun, shifting from green to violet with every small movement.\"" },
+  { word: "Diaphanous", pos: "adjective", pron: "/daɪˈæf.ə.nəs/", def: "Light, delicate, and translucent; used of fabrics so fine they are almost transparent, or of anything gossamer and insubstantial.", example: "\"Diaphanous curtains caught the sea breeze, billowing gently into the room.\"" },
+  { word: "Eldritch", pos: "adjective", pron: "/ˈɛl.drɪtʃ/", def: "Strange and sinister in a way that seems to come from another world; weird and unsettling in a way that defies rational explanation.", example: "\"An eldritch hum rose from somewhere beneath the house, low and sourceless.\"" },
+  { word: "Numinous", pos: "adjective", pron: "/ˈnjuː.mɪ.nəs/", def: "Having a strong spiritual or religious quality; indicating or suggesting the presence of a divinity; evoking a sense of the transcendent or mysteriously sublime.", example: "\"There was something numinous about the forest at that hour — quiet and charged with presence.\"" },
+  { word: "Fugacious", pos: "adjective", pron: "/fjuːˈɡeɪ.ʃəs/", def: "Tending to disappear; transitory; lasting only a short time before vanishing.", example: "\"Youth is fugacious — visible and vivid, then gone before you think to hold it.\"" },
+  { word: "Oneiric", pos: "adjective", pron: "/ɒˈnaɪ.rɪk/", def: "Relating to dreams or the experience of dreaming; having the quality or atmosphere of a dream.", example: "\"The film had an oneiric logic — events unfolded in sequence but never quite made waking sense.\"" },
+  { word: "Sybaritic", pos: "adjective", pron: "/ˌsɪb.əˈrɪt.ɪk/", def: "Fond of sensuous luxury and pleasure; self-indulgent in the pursuit of comfort and extravagance.", example: "\"The afternoon was given over to a sybaritic sprawl of wine, warm bread, and the sound of the sea.\"" },
+  { word: "Liminal", pos: "adjective", pron: "/ˈlɪm.ɪ.nəl/", def: "Occupying a position at or on both sides of a threshold or boundary; relating to a transitional state between two phases or conditions.", example: "\"Airports are liminal places — neither origin nor destination, suspended in transit.\"" },
+  { word: "Selcouth", pos: "adjective", pron: "/ˈsɛl.kuːθ/", def: "Strange, rare, and wonderful; unfamiliar and marvellous — an archaic English word for the particular delight of encountering something extraordinary.", example: "\"There was something selcouth about the albino deer that appeared at the edge of the garden each dusk.\"" },
+  { word: "Tenebrous", pos: "adjective", pron: "/ˈtɛn.ɪ.brəs/", def: "Dark, shadowy, and obscure; having the quality of deep, impenetrable darkness — often used to suggest mystery or moral murkiness.", example: "\"The painting drew you into a tenebrous interior from which only a single candle flame emerged.\"" },
+  { word: "Roric", pos: "adjective", pron: "/ˈrɒr.ɪk/", def: "Of or pertaining to dew; covered or moistened with dew; dewy.", example: "\"He crossed the roric grass in the early morning, leaving dark footprints behind him.\"" },
+  { word: "Nacreous", pos: "adjective", pron: "/ˈneɪ.krɪ.əs/", def: "Having the qualities of mother-of-pearl; displaying a soft iridescence with a creamy, lustrous sheen.", example: "\"The nacreous clouds over the poles are among the rarest and most beautiful atmospheric phenomena on earth.\"" },
+  { word: "Luculent", pos: "adjective", pron: "/ˈluː.kjʊ.lənt/", def: "Clear and bright; luminous; also, of writing or argument, easily understood and brilliantly expressed.", example: "\"Her luculent explanation made something that had confounded students for decades suddenly obvious.\"" },
+  { word: "Ultracrepidarian", pos: "adjective", pron: "/ˌʌl.trə.krɛp.ɪˈdɛər.ɪ.ən/", def: "Giving opinions and advice on matters outside one's knowledge or competence — from the Latin phrase meaning 'beyond the sandal', attributed to a cobbler corrected by the painter Apelles.", example: "\"The panel's resident ultracrepidarian had plenty to say about the physics, despite having no background in it.\"" },
+  { word: "Nesh", pos: "adjective", pron: "/nɛʃ/", def: "A dialectal English word meaning unusually sensitive to cold; soft, feeble, or lacking in hardiness — used affectionately or mockingly of someone who shivers easily.", example: "\"'You're so nesh,' her grandmother said, wrapping an extra jumper around her despite the mild spring day.\"" },
+  { word: "Finifugal", pos: "adjective", pron: "/fɪˈnɪf.jʊ.ɡəl/", def: "Describing a tendency to avoid or delay endings; reluctant to bring things to a conclusion — from the Latin for 'end-fleeing'.", example: "\"Her finifugal nature kept the novel unfinished for a decade; she could not bear to let its world close.\"" },
+  { word: "Friable", pos: "adjective", pron: "/ˈfraɪ.ə.bəl/", def: "Easily crumbled or reduced to powder; brittle in a way that makes something prone to breaking into small pieces with minimal pressure.", example: "\"The soil was friable after months of drought — it broke apart in the hand and fell as dust.\"" },
+  { word: "Lambent", pos: "adjective", pron: "/ˈlæm.bənt/", def: "Of a light or flame, flickering gently over a surface without burning it; softly bright and radiant — also used figuratively for wit that is brilliantly light-footed.", example: "\"A lambent glow from the coals was the only light; it moved softly across the ceiling as though breathing.\"" },
+  { word: "Fuliginous", pos: "adjective", pron: "/fjuːˈlɪdʒ.ɪ.nəs/", def: "Sooty; relating to or resembling soot or smoke; having a dark, dusky, or murky quality associated with carbon deposits.", example: "\"The fuliginous interior of the forge was lit only by the orange glow of the furnace.\"" },
+  { word: "Noctivagant", pos: "adjective", pron: "/nɒkˈtɪv.ə.ɡənt/", def: "Wandering or roaming through the night; nocturnal in one's movements or habits — from the Latin for night-wanderer.", example: "\"He was noctivagant by temperament, preferring the empty city to any of its crowded daylight versions.\"" },
+  { word: "Fubsy", pos: "adjective", pron: "/ˈfʌb.zi/", def: "Short and stout; comfortably round in a pleasant, unpretentious way — a British dialect word with affectionate connotations.", example: "\"The innkeeper was fubsy and warm, with the kind of face that made travellers feel immediately at home.\"" },
+
+  // Nouns
+  { word: "Sonder", pos: "noun", pron: "/ˈsɒn.dər/", def: "The profound realisation that each passerby has a life as vivid and complex as one's own — filled with ambitions, routines, friends, and private sorrows.", example: "\"She was struck by sonder watching strangers hurry through the station.\"" },
+  { word: "Vellichor", pos: "noun", pron: "/ˈvɛl.ɪ.kɔː/", def: "The strange wistfulness of used bookshops, which are somehow both cosy and melancholy — places that preserve the wishes of people long gone.", example: "\"A particular vellichor hung over the cramped shelves of the old Charing Cross bookshop.\"" },
+  { word: "Petrichor", pos: "noun", pron: "/ˈpɛt.rɪ.kɔː/", def: "The distinctive earthy scent produced when rain falls on dry earth, caused by oils released from soil and the compound geosmin.", example: "\"After weeks of drought, the petrichor rising from the garden was almost overwhelming.\"" },
+  { word: "Hiraeth", pos: "noun", pron: "/ˈhɪər.aɪθ/", def: "A Welsh concept for a deep, bittersweet longing for one's homeland or a past that may never have existed — a homesickness tinged with grief.", example: "\"A hiraeth for his grandmother's kitchen visited him whenever he smelled bread baking.\"" },
+  { word: "Effleurage", pos: "noun", pron: "/ˌɛf.ləˈrɑːʒ/", def: "A light, stroking massage movement performed with the palms or fingertips, used to warm up muscles and induce relaxation.", example: "\"The therapist began with effleurage along the shoulders before working on the deeper tissue.\"" },
+  { word: "Apricity", pos: "noun", pron: "/əˈprɪs.ɪ.ti/", def: "The warmth of the sun in winter; that particular pleasure of feeling sunlight on your skin on a cold, clear day.", example: "\"She turned her face up and savoured the apricity coming through the cold January air.\"" },
+  { word: "Lacuna", pos: "noun", pron: "/ləˈkjuː.nə/", def: "A gap or missing portion in a manuscript, text, or argument; more broadly, any blank space or cavity in a structure or system.", example: "\"The lacuna in the historical record made it impossible to determine what happened between 1342 and 1349.\"" },
+  { word: "Susurrus", pos: "noun", pron: "/suːˈsʌr.əs/", def: "A whispering, murmuring, or rustling sound; a sustained, soft noise such as that made by wind through leaves or a distant crowd.", example: "\"The susurrus of the pines was the only sound in the clearing.\"" },
+  { word: "Woolgathering", pos: "noun", pron: "/ˈwʊlˌɡæð.ər.ɪŋ/", def: "Idle daydreaming; a state of absent-mindedness in which one's thoughts drift aimlessly and productively nothing is accomplished.", example: "\"He spent the afternoon in woolgathering, watching clouds rather than finishing the report.\"" },
+  { word: "Meraki", pos: "noun", pron: "/meˈrɑː.ki/", def: "A Greek word describing the act of leaving a piece of yourself — your soul, creativity, and love — in the work you do.", example: "\"You could taste the meraki in every dish she prepared for her family.\"" },
+  { word: "Tarantism", pos: "noun", pron: "/ˈtær.ən.tɪz.əm/", def: "An uncontrollable urge to dance, historically believed to be caused by the bite of a tarantula; later used broadly for any compulsive need for movement.", example: "\"A kind of tarantism seemed to take hold of the crowd when the band finally began.\"" },
+  { word: "Phosphene", pos: "noun", pron: "/ˈfɒs.fiːn/", def: "A ring or spot of light perceived when pressure is applied to the eyeball, or produced by electrical or mechanical stimulation of the visual system without light actually entering the eye.", example: "\"She pressed her palms to her eyes and watched phosphenes bloom in the dark.\"" },
+  { word: "Limerence", pos: "noun", pron: "/ˈlɪm.ər.əns/", def: "An involuntary state of intense romantic attraction characterised by obsessive thinking, longing for reciprocation, and emotional dependency on another person's feelings.", example: "\"What he had mistaken for love was more accurately limerence — a hunger for her attention rather than her company.\"" },
+  { word: "Compunction", pos: "noun", pron: "/kəmˈpʌŋk.ʃən/", def: "A feeling of guilt or moral scruple arising from the consciousness of having done wrong; slight regret for a misdeed.", example: "\"He left without compunction, convinced he had done what needed to be done.\"" },
+  { word: "Palimpsest", pos: "noun", pron: "/ˈpæl.ɪmp.sɛst/", def: "A manuscript on which original writing has been partially erased and overwritten; figuratively, something that retains visible traces of an earlier form beneath the present one.", example: "\"The city is a palimpsest — every demolished building leaves a faint ghost in the streetplan.\"" },
+  { word: "Sillage", pos: "noun", pron: "/siːˈjɑːʒ/", def: "The scent trail left in the air after a person wearing perfume has passed; the degree to which a fragrance lingers in the environment.", example: "\"Even after she had gone, her sillage lingered in the hallway for a long moment.\"" },
+  { word: "Velleity", pos: "noun", pron: "/vɛˈliː.ɪ.ti/", def: "A very weak or idle wish; a desire or inclination not strong enough to lead to action or any real effort toward its fulfilment.", example: "\"Learning Italian had long been a velleity — spoken of every January, never pursued.\"" },
+  { word: "Psithurism", pos: "noun", pron: "/ˈsɪθ.jʊ.rɪz.əm/", def: "The sound of wind through trees or the rustling of leaves; an ancient word for one of nature's quietest sounds.", example: "\"She sat with her back against the oak and listened to the psithurism settle around her.\"" },
+  { word: "Mumpsimus", pos: "noun", pron: "/ˈmʌmp.sɪ.məs/", def: "A traditional custom or belief stubbornly adhered to even after it has been shown to be wrong; also, the person who holds such a view.", example: "\"His insistence on the old filing method was pure mumpsimus — the new system had been demonstrably better for years.\"" },
+  { word: "Gloaming", pos: "noun", pron: "/ˈɡləʊ.mɪŋ/", def: "Twilight; the soft, diffuse light that remains after the sun has set, before full darkness falls — a word with deep roots in Scottish and Old English poetry.", example: "\"In the gloaming, the hills lost their hard edges and became soft shapes against the sky.\"" },
+  { word: "Eigengrau", pos: "noun", pron: "/ˈaɪ.ɡən.ɡraʊ/", def: "The uniform dark grey colour that the eyes perceive in the complete absence of light; not true black, but the brain's default visual noise.", example: "\"He lay in the cellar with the door shut, staring into eigengrau and listening.\"" },
+  { word: "Virga", pos: "noun", pron: "/ˈvɜː.ɡə/", def: "Streaks or wisps of precipitation — rain or snow — that fall from a cloud but evaporate before reaching the ground, appearing as trailing curtains beneath cloud bases.", example: "\"They watched virga trailing from a distant storm like a grey veil, never quite touching the desert floor.\"" },
+  { word: "Ullage", pos: "noun", pron: "/ˈʌl.ɪdʒ/", def: "The amount by which a container falls short of being completely full; the empty space in a bottle, cask, or tank.", example: "\"He held the wine bottle to the light and judged the ullage — perhaps a glass and a half remained.\"" },
+  { word: "Scintilla", pos: "noun", pron: "/sɪnˈtɪl.ə/", def: "A tiny trace, spark, or particle of something; the smallest imaginable amount — often used in legal and rhetorical contexts to mean the thinnest shred of evidence.", example: "\"There was not a scintilla of doubt in her mind that she had made the right decision.\"" },
+  { word: "Foehn", pos: "noun", pron: "/fɜːn/", def: "A warm, dry downslope wind that descends on the leeward side of a mountain range, causing a rapid rise in temperature — associated in Alpine folklore with restlessness and headaches.", example: "\"The foehn had stripped the last snow from the valley by midmorning and left the air strangely electric.\"" },
+  { word: "Aquabob", pos: "noun", pron: "/ˈæk.wə.bɒb/", def: "A dialectal English word for an icicle, particularly a small one hanging from a roof or branch.", example: "\"Children knocked aquabobs from the garden gate on their way to school, snapping them off like glass fingers.\"" },
+  { word: "Dysania", pos: "noun", pron: "/dɪˈzeɪ.nɪ.ə/", def: "The state of finding it extremely difficult to get out of bed in the morning, often accompanied by a profound reluctance to face the waking world.", example: "\"His dysania was worst in November, when darkness made the morning feel like a kind of injustice.\"" },
+  { word: "Monachopsis", pos: "noun", pron: "/ˌmɒn.əˈkɒp.sɪs/", def: "The subtle but persistent feeling of being out of place — a sense that one does not quite fit into the surrounding environment or social context.", example: "\"Throughout the party she felt a quiet monachopsis, as though she were observing rather than participating.\"" },
+  { word: "Chrysalism", pos: "noun", pron: "/ˈkrɪs.ə.lɪz.əm/", def: "The tranquil pleasure of being indoors during bad weather; the amniotic calm of listening to rain or a storm from within a warm, enclosed space.", example: "\"The gale outside only deepened her chrysalism — she pulled the blanket tighter and did not move.\"" },
+  { word: "Opia", pos: "noun", pron: "/ˈəʊ.pɪ.ə/", def: "The ambiguous intensity of direct eye contact — simultaneously invasive and vulnerable, as though each person is both seen and bared.", example: "\"There was an opia to their conversation across the table that made everything else in the room irrelevant.\"" },
+  { word: "Kairosclerosis", pos: "noun", pron: "/ˌkaɪ.rəʊ.sklɪˈrəʊ.sɪs/", def: "The tendency to become so aware of enjoying a moment that you can no longer enjoy it naturally — consciousness calcifying around an experience as it happens.", example: "\"She was so busy thinking 'I am happy right now' that the happiness itself slipped away — a perfect kairosclerosis.\"" },
+  { word: "Mauerbauertraurigkeit", pos: "noun", pron: "/ˈmaʊ.ər.baʊ.ər.traʊ.rɪɡ.kaɪt/", def: "The inexplicable urge to push people away, even those you love — an inner wall that rises without clear cause, leaving the person who builds it isolated and baffled by their own behaviour.", example: "\"She recognised the mauerbauertraurigkeit setting in and watched herself cancel plans she had been looking forward to.\"" },
+  { word: "Jouska", pos: "noun", pron: "/ˈʒuː.skə/", def: "A hypothetical conversation that you compulsively play out in your head — an imagined argument, confession, or exchange that may never take place.", example: "\"He rehearsed the jouska a hundred times before the meeting: everything he would say, everything she might answer.\"" },
+  { word: "Zweisamkeit", pos: "noun", pron: "/ˈtsvaɪ.zam.kaɪt/", def: "A German word for the quiet intimacy of being alone together; the comfortable, undemanding companionship of two people sharing a space without the need to fill it with words.", example: "\"They had reached the zweisamkeit of an old marriage — an ease that required no performance.\"" },
+  { word: "Clinomania", pos: "noun", pron: "/ˌklɪ.nəʊˈmeɪ.nɪ.ə/", def: "An obsessive desire to stay in bed; an excessive fondness for lying down that goes beyond ordinary tiredness into something closer to a vocation.", example: "\"Her clinomania on weekends was a subject of gentle family mockery — she treated the bed as an office.\"" },
+  { word: "Kenopsia", pos: "noun", pron: "/kɛˈnɒp.sɪ.ə/", def: "The eerie, desolate atmosphere of a place that is usually busy but is now deserted — a school at night, an office over a holiday, a stadium after everyone has left.", example: "\"Walking through the empty fairground on Monday morning, she felt the kenopsia of it in her chest.\"" },
+  { word: "Adronitis", pos: "noun", pron: "/ˌæd.rəˈnaɪ.tɪs/", def: "Frustration with the slowness of friendship — the impatience felt at how long it takes to get to know someone deeply, to skip past the pleasantries and arrive at the real person.", example: "\"His adronitis made small talk almost unbearable; he wanted the shorthand before the work.\"" },
+  { word: "Rubatosis", pos: "noun", pron: "/ˌruː.bəˈtəʊ.sɪs/", def: "The unsettling awareness of your own heartbeat — when the rhythm that usually runs beneath conscious experience suddenly becomes audible and strange.", example: "\"Lying in the silence before surgery, she experienced a rubatosis so vivid it seemed impossible the organ was hers.\"" },
+  { word: "Exulansis", pos: "noun", pron: "/ˌɛk.sjʊˈlæn.sɪs/", def: "The tendency to give up trying to describe an experience to others once it becomes clear they cannot understand it — the quiet surrender of not being translatable.", example: "\"After several failed attempts to explain what the place had meant to her, exulansis set in and she simply said it was nice.\"" },
+  { word: "Rückkehrunruhe", pos: "noun", pron: "/ˈrʏk.keːr.ʊnˌruː.ə/", def: "The feeling of returning home after a significant journey only to find that it cannot absorb your experience — the dissonance between who you were when you left and the place unchanged by your absence.", example: "\"She stood in her old bedroom after a year away and felt the rückkehrunruhe acutely — the room was indifferent.\"" },
+  { word: "Saudade", pos: "noun", pron: "/saʊˈdɑː.də/", def: "A Portuguese and Galician word for a deep emotional state of nostalgic longing for something absent, possibly irretrievable — tinged with the knowledge that what is missed may never return.", example: "\"The old fado songs were saturated with saudade — longing not just for a person but for an entire era of the self.\"" },
+  { word: "Toska", pos: "noun", pron: "/ˈtɒs.kə/", def: "A Russian word for a longing with nothing to long for; a spiritual anguish and restlessness that has no specific object — an ache without a name.", example: "\"He could not explain the toska that settled over him each Sunday evening — only that it was vast and directionless.\"" },
+  { word: "Mamihlapinatapai", pos: "noun", pron: "/mɑːˌmiːl.ə.pɪˈnɑː.tə.paɪ/", def: "A Yaghan word for the wordless look shared between two people who both want to initiate something but neither will make the first move.", example: "\"The conversation ended in mamihlapinatapai — she wanted him to ask, he wanted her to stay, and neither spoke.\"" },
+  { word: "Hypnagogia", pos: "noun", pron: "/ˌhɪp.nəˈɡəʊ.dʒɪ.ə/", def: "The transitional state of consciousness between wakefulness and sleep, often characterised by vivid hallucinations, fragmentary thoughts, and a peculiar loosening of rational control.", example: "\"In hypnagogia she saw faces she did not recognise speaking with urgent clarity she could never afterwards recall.\"" },
+  { word: "Qualia", pos: "noun", pron: "/ˈkwɑː.lɪ.ə/", def: "The subjective, conscious experiences of perception — the redness of red as you experience it, the painfulness of pain — that resist purely physical explanation.", example: "\"Philosophers of mind are divided on whether qualia can ever be fully explained by neuroscience.\"" },
+  { word: "Apophenia", pos: "noun", pron: "/ˌæp.əˈfiː.nɪ.ə/", def: "The tendency to perceive meaningful connections between unrelated things — to see patterns, messages, or significance in random events.", example: "\"His apophenia had turned a run of bad luck into a conspiracy; he could not stop connecting the dots.\"" },
+  { word: "Tmesis", pos: "noun", pron: "/ˈtiː.mɪ.sɪs/", def: "The insertion of a word or words into the middle of another word for emphasis, typically in informal speech — as in 'abso-blooming-lutely' or 'fan-bloody-tastic'.", example: "\"His speech was peppered with tmesis — colourful interruptions that the transcript could barely capture.\"" },
+  { word: "Apophasis", pos: "noun", pron: "/əˈpɒf.ə.sɪs/", def: "A rhetorical device in which something is mentioned by claiming not to mention it — drawing attention to a point while appearing to pass over it.", example: "\"'I won't even mention the scandal' was a masterly apophasis — it ensured everyone thought of nothing else.\"" },
+  { word: "Kenning", pos: "noun", pron: "/ˈkɛn.ɪŋ/", def: "A compound poetic expression used in Old Norse and Old English verse as a figurative substitute for a simple noun — 'whale-road' for the sea, 'word-hoard' for vocabulary.", example: "\"'Swan-road' and 'foamy-necked' floater were kennings the students found unexpectedly beautiful once explained.\"" },
+  { word: "Prolepsis", pos: "noun", pron: "/prəʊˈlɛp.sɪs/", def: "The anticipation and answering of objections before they are raised; or, in narrative, a flash-forward that reveals a future event before it chronologically occurs.", example: "\"The novel's first line was an act of prolepsis — it told us the ending before the story had begun.\"" },
+  { word: "Hapax", pos: "noun", pron: "/ˈhæp.æks/", def: "Short for hapax legomenon; a word or form that appears only once in the entire surviving literature of a language, making its meaning difficult to determine.", example: "\"The translator had no idea how to render the hapax in line forty-seven — it appeared nowhere else in the corpus.\"" },
+  { word: "Litotes", pos: "noun", pron: "/laɪˈtəʊ.tiːz/", def: "A figure of speech in which an affirmative is expressed by negating its contrary — 'not bad' meaning good, 'no small feat' meaning an impressive achievement.", example: "\"Her review was a study in litotes: 'not without its merits' was about as warm as she got.\"" },
+  { word: "Catachresis", pos: "noun", pron: "/ˌkæt.əˈkriː.sɪs/", def: "The use of a word in a way that is not strictly correct, either as a deliberate rhetorical effect or as an error — the misapplication of a metaphor or term.", example: "\"Calling the legs of a table 'feet' is a catachresis so old it has ceased to register as one.\"" },
+  { word: "Zeugma", pos: "noun", pron: "/ˈzjuːɡ.mə/", def: "A figure of speech in which a single word governs or modifies two or more words in a sentence, typically with different senses — 'she lost her keys and her composure'.", example: "\"The headline's zeugma — 'She left in a taxi and a fury' — made the sub-editor briefly famous.\"" },
+  { word: "Paraprosdokian", pos: "noun", pron: "/ˌpær.ə.prɒzˈdəʊ.kɪ.ən/", def: "A figure of speech in which the latter part of a sentence or phrase is surprising or unexpected in a way that causes the listener to reframe the first part.", example: "\"The comedian's set relied almost entirely on paraprosdokian — every sentence ended somewhere the audience hadn't anticipated.\"" },
+  { word: "Snollygoster", pos: "noun", pron: "/ˈsnɒl.ɪˌɡɒs.tər/", def: "A shrewd and unprincipled person, especially a politician who acts purely from self-interest rather than from principle.", example: "\"He was a snollygoster of the first order — all charm at the podium, all calculation behind it.\"" },
+  { word: "Kakorrhaphiophobia", pos: "noun", pron: "/ˌkæk.ə.ˌræf.ɪ.əˈfəʊ.bɪ.ə/", def: "An abnormal fear of failure or defeat — a paralysing dread of not succeeding that can prevent the feared outcome from being risked.", example: "\"Her kakorrhaphiophobia disguised itself as perfectionism; she simply never submitted anything.\"" },
+  { word: "Cruft", pos: "noun", pron: "/krʌft/", def: "Accumulated clutter or redundant material that is no longer useful but has not been discarded; especially in computing, outdated code or files that complicate a system.", example: "\"Years of updates had left the codebase encrusted with cruft that no one dared delete.\"" },
+  { word: "Temenos", pos: "noun", pron: "/ˈtɛm.ɪ.nɒs/", def: "A piece of ground set apart and consecrated to a god; more broadly, a sacred or protected precinct in which ordinary rules are suspended.", example: "\"The grove had served as a temenos for so long that people still spoke quietly there without knowing why.\"" },
+  { word: "Solastalgia", pos: "noun", pron: "/ˌsɒl.əˈstæl.dʒɪ.ə/", def: "Distress caused by environmental change in one's home environment; the grief or anxiety experienced when the landscape you grew up in is damaged, altered, or destroyed.", example: "\"The draining of the fen produced a solastalgia in the old residents that outsiders found hard to understand.\"" },
+  { word: "Atemporality", pos: "noun", pron: "/eɪˌtɛm.pəˈræl.ɪ.ti/", def: "The quality of existing outside or beyond time; freedom from temporal constraints — used in philosophy and cultural criticism to describe works or states that cannot be fixed in a period.", example: "\"The mythology of the island had an atemporality that made it impossible to say whether these stories were old or new.\"" },
+  { word: "Chronostasis", pos: "noun", pron: "/ˌkrɒn.əˈsteɪ.sɪs/", def: "The illusion that the first tick of a clock after you look at it lasts longer than subsequent ticks — a perceptual artefact in which time appears to briefly stop.", example: "\"He noticed the chronostasis as he glanced at his phone: the second hand seemed to freeze before lurching forward.\"" },
+  { word: "Zeitgeber", pos: "noun", pron: "/ˈtsaɪt.ɡeɪ.bər/", def: "An environmental cue — especially light, but also temperature or social schedules — that synchronises the body's internal biological clock to the external day.", example: "\"The blackout curtains removed her primary zeitgeber, and her sleep began to drift week by week.\"" },
+  { word: "Omphalos", pos: "noun", pron: "/ˈɒm.fə.lɒs/", def: "A navel or central point; historically, a stone at Delphi considered the centre of the world; figuratively, any place regarded as the hub or origin of something.", example: "\"The city regarded itself as the omphalos of European culture — a self-assessment others found charming and absurd.\"" },
+  { word: "Kakotopia", pos: "noun", pron: "/ˌkæk.əˈtəʊ.pɪ.ə/", def: "A bad or dysfunctional place; the opposite of utopia — a society or environment organised around misery, injustice, or chaos.", example: "\"The novel's setting was less a dystopia than a kakotopia — not ruthlessly ordered but simply broken.\"" },
+  { word: "Aphelion", pos: "noun", pron: "/æpˈhiː.lɪ.ən/", def: "The point in the orbit of a planet or other body at which it is furthest from the sun — the counterpart to perihelion.", example: "\"At aphelion the Earth is about five million kilometres further from the sun than at its closest approach.\"" },
+  { word: "Nychthemeron", pos: "noun", pron: "/nɪkˈθɛm.ər.ɒn/", def: "A full period of twenty-four hours; a complete cycle of day and night regarded as a single unit of time.", example: "\"The polar explorer recorded each nychthemeron with the same ritual entry, regardless of whether darkness came.\"" },
+  { word: "Frowst", pos: "noun", pron: "/fraʊst/", def: "The warm, stuffy, stale atmosphere of an unventilated room, especially one that has been slept in; a pleasurable stuffiness that some find cosy rather than oppressive.", example: "\"She pushed the window open onto the frowst of her teenage son's bedroom and retreated rapidly.\"" },
+  { word: "Vellichor", pos: "noun", pron: "/ˈvɛl.ɪ.kɔː/", def: "The strange wistfulness of used bookshops — simultaneously cosy and melancholy.", example: "\"The shop on Cecil Court had the deepest vellichor she had ever encountered.\"" },
+  { word: "Petrichor", pos: "noun", pron: "/ˈpɛt.rɪ.kɔː/", def: "The distinctive earthy scent produced when rain falls on dry earth, caused by plant oils and the compound geosmin released from soil.", example: "\"The petrichor hit them before the rain did — a promise carried on the wind.\"" },
+  { word: "Catenary", pos: "noun", pron: "/kəˈtiː.nər.i/", def: "The curve formed by a flexible chain or rope hanging freely between two points under the action of gravity — a shape with important applications in architecture and engineering.", example: "\"The engineer pointed out that the bridge cable formed a perfect catenary, not a parabola as many assumed.\"" },
+  { word: "Velature", pos: "noun", pron: "/vɛˈlɑː.tʃər/", def: "A painting technique in which thin, translucent glazes of colour are applied over an opaque base, creating depth and luminosity impossible to achieve in a single layer.", example: "\"The warmth of the portrait's skin came entirely from velature — the painter had built it up over months.\"" },
+  { word: "Crepitation", pos: "noun", pron: "/ˌkrɛp.ɪˈteɪ.ʃən/", def: "A crackling or rattling sound, such as that made by salt crystals in fire, dry leaves underfoot, or certain pathological changes in the lungs or joints.", example: "\"The crepitation of the fire was the only sound for an hour; neither of them felt the need to speak.\"" },
+  { word: "Riffler", pos: "noun", pron: "/ˈrɪf.lər/", def: "A small, curved file used in fine metalworking, woodcarving, or sculpture to shape surfaces in difficult-to-reach areas.", example: "\"She reached for the riffler to work the detail into the stone's hollow, where no flat file could follow.\"" },
+  { word: "Nigrescence", pos: "noun", pron: "/naɪˈɡrɛs.əns/", def: "The process of becoming black or very dark; blackness as a developing quality or progressive darkening.", example: "\"The nigrescence of the storm on the horizon spread across the afternoon faster than seemed natural.\"" },
+
+  // Verbs
+  { word: "Coruscate", pos: "verb", pron: "/ˈkɒr.ə.skeɪt/", def: "To give off flashes of light; to sparkle or glitter; figuratively, to display brilliance of wit or talent in a dazzling and rapid succession.", example: "\"The cut glass coruscated in the afternoon light, scattering small rainbows across the walls.\"" },
+  { word: "Pronking", pos: "verb", pron: "/ˈprɒŋk.ɪŋ/", def: "The behaviour of certain animals — particularly springbok and gazelles — of leaping high into the air with an arched back and stiff legs, apparently for display or excitement.", example: "\"The young lambs spent the afternoon pronking across the field for no reason except that the weather was good.\"" },
+  { word: "Mizzle", pos: "verb", pron: "/ˈmɪz.əl/", def: "To rain in a fine, drizzling spray; to produce a mist of very small water droplets that do not fall as rain but seem to permeate the air.", example: "\"It had begun to mizzle by the time they reached the top of the hill, the path vanishing into grey.\"" },
+  { word: "Sinter", pos: "verb", pron: "/ˈsɪn.tər/", def: "To coalesce or fuse particles of a substance at a temperature below the melting point, creating a solid mass through heat and pressure without full liquefaction.", example: "\"The powder was sintered into a dense disc that could withstand far greater stress than casting alone would allow.\"" },
+  { word: "Gormandise", pos: "verb", pron: "/ˈɡɔː.mən.daɪz/", def: "To eat greedily and excessively; to indulge in food with unrestrained pleasure and appetite.", example: "\"They gormandised their way through every course, offering no apology for the quantity consumed.\"" },
+  { word: "Objurgate", pos: "verb", pron: "/ˈɒb.dʒɜː.ɡeɪt/", def: "To rebuke or scold harshly; to criticise severely and at length.", example: "\"He sat in silence while his father objurgated him for twenty minutes — adding nothing, changing nothing.\"" },
+  { word: "Velicate", pos: "verb", pron: "/ˈvɛl.ɪ.keɪt/", def: "To twitch, tickle, or cause a slight spasm; to stimulate a small involuntary reaction through gentle or brief physical touch.", example: "\"The grass velicated her bare feet as she walked, a pleasant distraction from the walk's purpose.\"" },
+  { word: "Divagate", pos: "verb", pron: "/ˈdaɪ.və.ɡeɪt/", def: "To stray or wander from a subject or course; to digress in speech or writing in a rambling or unfocused way.", example: "\"He had a habit of divagating in his lectures — by the end of the hour, the original topic was long abandoned.\"" },
+];
+
+let seen = [];
+let current = null;
+let wordCount = 0;
+let revealed = false;
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+let pool = shuffle(words);
+
+function nextWord(animate = true) {
+  revealed = false;
+
+  if (pool.length === 0) {
+    pool = shuffle(words);
+    seen = [];
+  }
+
+  current = pool.pop();
+  seen.push(current);
+  wordCount++;
+
+  const card = document.getElementById('card');
+  const defWrapper = document.getElementById('def-wrapper');
+  const btnReveal = document.getElementById('btn-reveal');
+
+  defWrapper.classList.remove('revealed');
+  btnReveal.classList.remove('active');
+  btnReveal.innerHTML = `<svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> Reveal definition`;
+  btnReveal.disabled = false;
+
+  if (animate) {
+    card.classList.remove('entering');
+    void card.offsetWidth;
+  }
+
+  document.getElementById('pos').textContent = current.pos;
+  document.getElementById('word').textContent = current.word;
+  document.getElementById('pron').textContent = current.pron;
+  document.getElementById('definition').textContent = current.def;
+  document.getElementById('example').textContent = current.example;
+  document.getElementById('counter').textContent = `word ${wordCount}`;
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      card.classList.add('entering');
+    });
+  });
+}
+
+function revealDefinition() {
+  if (revealed) return;
+  revealed = true;
+
+  const defWrapper = document.getElementById('def-wrapper');
+  const btnReveal = document.getElementById('btn-reveal');
+
+  defWrapper.classList.add('revealed');
+  btnReveal.classList.add('active');
+  btnReveal.innerHTML = `<svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none"><polyline points="20 6 9 17 4 12"/></svg> Revealed`;
+  btnReveal.disabled = true;
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'Space' || e.code === 'ArrowUp') {
+    e.preventDefault();
+    if (!revealed) revealDefinition();
+  }
+  if (e.code === 'ArrowRight' || e.code === 'ArrowDown') {
+    e.preventDefault();
+    nextWord();
+  }
+});
+
+document.addEventListener('touchstart', null, { passive: true });
+
+nextWord(false);
+document.getElementById('card').classList.add('entering');
+setTimeout(() => {
+  document.getElementById('hint').classList.add('show');
+}, 800);
+</script>
+</body>
+</html>
